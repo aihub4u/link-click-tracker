@@ -1,0 +1,15 @@
+{
+  "name": "link-click-tracker",
+  "version": "1.0.0",
+  "description": "Redirects to a OneLink URL while logging clicks (by phone number) to Google Sheets",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "googleapis": "^140.0.1",
+    "dotenv": "^16.4.5"
+  }
+}
