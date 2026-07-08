@@ -10,6 +10,8 @@ const PORT = process.env.PORT || 3000;
 const LINKS = {
   english: process.env.ONELINK_URL_ENGLISH || 'https://redtag.onelink.me/DKsU/eng2ftd8',
   arabic: process.env.ONELINK_URL_ARABIC || 'https://redtag.onelink.me/DKsU/70yntnuu',
+  'ksa-english': process.env.ONELINK_URL_KSA_ENGLISH || 'https://redtag.onelink.me/DKsU/aatpy3sq',
+  'ksa-arabic': process.env.ONELINK_URL_KSA_ARABIC || 'https://redtag.onelink.me/DKsU/exb3hynp',
 };
 
 // GET /r/:linkKey/:phone  ->  logs the click, then redirects to the matching OneLink URL
