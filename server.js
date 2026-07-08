@@ -5,22 +5,32 @@ const { logClick } = require('./sheets');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// The real OneLink URL you want to send people to
-const ONELINK_BASE_URL = process.env.ONELINK_BASE_URL || 'https://redtag.onelink.me/DKsU/aatpy3sq';
+// Map of short keys -> destination OneLink URLs.
+// Add/remove entries here whenever your set of campaign links changes.
+const LINKS = {
+  english: process.env.ONELINK_URL_ENGLISH || 'https://redtag.onelink.me/DKsU/eng2ftd8',
+  arabic: process.env.ONELINK_URL_ARABIC || 'https://redtag.onelink.me/DKsU/70yntnuu',
+};
 
-// GET /r/:phone  ->  logs the click, then redirects to OneLink
-app.get('/r/:phone', async (req, res) => {
-  const phone = req.params.phone;
+// GET /r/:linkKey/:phone  ->  logs the click, then redirects to the matching OneLink URL
+app.get('/r/:linkKey/:phone', async (req, res) => {
+  const { linkKey, phone } = req.params;
+  const baseUrl = LINKS[linkKey];
+
+  if (!baseUrl) {
+    return res.status(404).send('Unknown link');
+  }
+
   const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
   const userAgent = req.headers['user-agent'] || '';
 
   // Pass the phone number through to AppsFlyer too, as af_sub1,
   // so it also shows up in AppsFlyer's own dashboard/install attribution.
-  const destinationUrl = `${ONELINK_BASE_URL}?af_sub1=${encodeURIComponent(phone)}`;
+  const destinationUrl = `${baseUrl}?af_sub1=${encodeURIComponent(phone)}`;
 
   try {
     // Log first so we never lose a click even if the redirect somehow fails downstream
-    await logClick({ phone, ip, userAgent, destinationUrl });
+    await logClick({ phone, linkKey, ip, userAgent, destinationUrl });
   } catch (err) {
     // Don't block the user's redirect just because logging failed -
     // log the error server-side and continue.
