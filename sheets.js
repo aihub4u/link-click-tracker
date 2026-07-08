@@ -14,21 +14,22 @@ const SHEET_NAME = process.env.SHEET_NAME || 'Clicks';
 
 /**
  * Appends a single click record to the sheet.
- * Columns: Timestamp | Phone Number | IP | User Agent | Destination URL
+ * Columns: Timestamp | Phone Number | Link | IP | User Agent | Destination URL
  */
-async function logClick({ phone, ip, userAgent, destinationUrl }) {
+async function logClick({ phone, linkKey, ip, userAgent, destinationUrl }) {
   const auth = getAuth();
   const sheets = google.sheets({ version: 'v4', auth });
 
   await sheets.spreadsheets.values.append({
     spreadsheetId: SPREADSHEET_ID,
-    range: `${SHEET_NAME}!A:E`,
+    range: `${SHEET_NAME}!A:F`,
     valueInputOption: 'RAW',
     insertDataOption: 'INSERT_ROWS',
     requestBody: {
       values: [[
         new Date().toISOString(),
         phone,
+        linkKey,
         ip,
         userAgent,
         destinationUrl,
