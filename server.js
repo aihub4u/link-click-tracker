@@ -12,6 +12,13 @@ const LINKS = {
   arabic: process.env.ONELINK_URL_ARABIC || 'https://redtag.onelink.me/DKsU/70yntnuu',
   'ksa-english': process.env.ONELINK_URL_KSA_ENGLISH || 'https://redtag.onelink.me/DKsU/aatpy3sq',
   'ksa-arabic': process.env.ONELINK_URL_KSA_ARABIC || 'https://redtag.onelink.me/DKsU/exb3hynp',
+
+  // Tanishq "Festival of Diamonds" - same destination, 4 different CTA text variants.
+  // The link key tells you which text drove each click.
+  'tanishq-shine-brighter': process.env.TANISHQ_URL || 'https://www.tanishq.co.in/festival-of-diamond?lang=en-IN',
+  'tanishq-sparkles-everyday': process.env.TANISHQ_URL || 'https://www.tanishq.co.in/festival-of-diamond?lang=en-IN',
+  'tanishq-diamond-designs': process.env.TANISHQ_URL || 'https://www.tanishq.co.in/festival-of-diamond?lang=en-IN',
+  'tanishq-exciting-offers': process.env.TANISHQ_URL || 'https://www.tanishq.co.in/festival-of-diamond?lang=en-IN',
 };
 
 // GET /r/:linkKey/:phone  ->  logs the click, then redirects to the matching OneLink URL
@@ -28,7 +35,10 @@ app.get('/r/:linkKey/:phone', async (req, res) => {
 
   // Pass the phone number through to AppsFlyer too, as af_sub1,
   // so it also shows up in AppsFlyer's own dashboard/install attribution.
-  const destinationUrl = `${baseUrl}?af_sub1=${encodeURIComponent(phone)}`;
+  // Use "&" instead of "?" if the destination URL already has query params
+  // (e.g. the Tanishq link already has ?lang=en-IN).
+  const separator = baseUrl.includes('?') ? '&' : '?';
+  const destinationUrl = `${baseUrl}${separator}af_sub1=${encodeURIComponent(phone)}`;
 
   try {
     // Log first so we never lose a click even if the redirect somehow fails downstream
